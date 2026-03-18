@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <!-- Head -->
+  <rect x="6" y="10" width="36" height="32" rx="4" fill="#0a0a0a" stroke="#e8590c" stroke-width="2.5"/>
+  <!-- Antenna left -->
+  <rect x="16" y="2" width="3" height="10" rx="1.5" fill="#e8590c"/>
+  <!-- Antenna right -->
+  <rect x="29" y="2" width="3" height="10" rx="1.5" fill="#e8590c"/>
+  <!-- Antenna tips -->
+  <circle cx="17.5" cy="2" r="2" fill="#e8590c"/>
+  <circle cx="30.5" cy="2" r="2" fill="#e8590c"/>
+  <!-- Eyes -->
+  <circle cx="18" cy="26" r="4" fill="#e8590c"/>
+  <circle cx="30" cy="26" r="4" fill="#e8590c"/>
+  <!-- Mouth -->
+  <rect x="16" y="34" width="16" height="2" rx="1" fill="#e8590c"/>
+</svg>

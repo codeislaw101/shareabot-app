@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- Monoline agent — closest to Claude Code style -->
+  <!-- Single stroke weight, geometric, abstract face -->
+
+  <!-- Head outline -->
+  <rect x="6" y="8" width="20" height="18" rx="3"
+        fill="none" stroke="#e8590c" stroke-width="2"/>
+
+  <!-- Eyes — simple squares -->
+  <rect x="11" y="14" width="3" height="3" rx="0.5" fill="#e8590c"/>
+  <rect x="18" y="14" width="3" height="3" rx="0.5" fill="#e8590c"/>
+
+  <!-- Antenna — single line with dot -->
+  <line x1="16" y1="2" x2="16" y2="8" stroke="#e8590c" stroke-width="2" stroke-linecap="round"/>
+</svg>

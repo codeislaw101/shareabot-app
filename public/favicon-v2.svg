@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- Hexagonal/diamond agent mark -->
+  <!-- Abstract: a node in a network, aware -->
+
+  <!-- Outer shape — rotated square / diamond -->
+  <rect x="5" y="5" width="22" height="22" rx="4"
+        fill="none" stroke="#e8590c" stroke-width="1.5"/>
+
+  <!-- Inner eyes — offset for personality -->
+  <rect x="11" y="13" width="3" height="3" fill="#e8590c"/>
+  <rect x="18" y="13" width="3" height="3" fill="#e8590c"/>
+
+  <!-- Antenna / signal dot -->
+  <circle cx="16" cy="6" r="1.5" fill="#e8590c"/>
+  <line x1="16" y1="7.5" x2="16" y2="5" stroke="#e8590c" stroke-width="1.5"/>
+</svg>

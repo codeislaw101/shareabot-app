@@ -1,0 +1,388 @@
+/* ══════════════════════════════════════
+   Share a Bot — Animation System
+   ══════════════════════════════════════ */
+
+/* ── Tooltip ── */
+.tip-wrap {
+  position: relative;
+  display: inline;
+}
+
+.tip-trigger {
+  border-bottom: 1px dotted #444;
+  cursor: help;
+  transition: border-color 0.2s;
+}
+
+.tip-trigger:hover {
+  border-color: var(--color-brand);
+}
+
+.tip-box {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: #1a1a1a;
+  border: 1px solid #2a2a2a;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #bbb;
+  width: max-content;
+  max-width: 260px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  z-index: 100;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+
+.tip-box::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: #2a2a2a;
+}
+
+.tip-wrap:hover .tip-box,
+.tip-open .tip-box {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+}
+
+/* ── Fade entrance ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-up { opacity: 0; }
+.fade-up.visible {
+  animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ── Feature card shell ── */
+.f-card {
+  position: relative;
+  border-radius: 12px;
+  background: #0f0f0f;
+  overflow: visible;
+  height: 100%;
+}
+
+/* Outer glow border — double-layer trick */
+.f-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  padding: 1px;
+  background: linear-gradient(
+    180deg,
+    rgba(255,255,255,0.06) 0%,
+    rgba(255,255,255,0.02) 40%,
+    transparent 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Inner content area with subtle depth */
+.f-card-inner {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top illustration zone — darker inset */
+.f-card-viz {
+  background: linear-gradient(180deg, #0a0a0a 0%, #0d0d0d 100%);
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  border-radius: 12px 12px 0 0;
+  padding: 32px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle radial glow behind illustration */
+.f-card-viz::after {
+  content: '';
+  position: absolute;
+  width: 60%;
+  height: 60%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse, rgba(232, 89, 12, 0.04) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Bottom text zone */
+.f-card-body {
+  padding: 20px 24px 24px;
+  flex: 1;
+}
+
+.f-card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-bright);
+  margin-bottom: 8px;
+  letter-spacing: -0.01em;
+}
+
+.f-card-desc {
+  font-size: 11px;
+  color: #555;
+  line-height: 1.65;
+}
+
+/* ── Escrow flow ── */
+@keyframes pulseRing {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+.esc-track {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 320px;
+}
+
+.esc-node {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #1a1a1a;
+  border: 1.5px solid #2a2a2a;
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.esc-node.active {
+  background: var(--color-brand);
+  border-color: var(--color-brand);
+  box-shadow: 0 0 12px rgba(232, 89, 12, 0.5), 0 0 30px rgba(232, 89, 12, 0.15);
+}
+
+.esc-node.active::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid rgba(232, 89, 12, 0.3);
+  animation: pulseRing 1.8s ease-out infinite;
+}
+
+.esc-node.done {
+  background: var(--color-ok);
+  border-color: var(--color-ok);
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.35);
+}
+
+.esc-wire {
+  flex: 1;
+  height: 1.5px;
+  background: #1a1a1a;
+  position: relative;
+  z-index: 1;
+}
+
+.esc-wire-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--color-ok), var(--color-brand));
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.esc-wire-fill.on {
+  transform: scaleX(1);
+}
+
+.esc-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 14px;
+  width: 100%;
+  max-width: 320px;
+}
+
+.esc-label {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #333;
+  transition: color 0.4s ease;
+  text-align: center;
+  width: 14px;
+}
+
+.esc-label.active { color: var(--color-brand); font-weight: 600; }
+.esc-label.done { color: var(--color-ok); }
+
+/* ── Network graph ── */
+@keyframes drift {
+  0%, 100% { transform: translate(-50%, -50%) translate(0, 0); }
+  25% { transform: translate(-50%, -50%) translate(2px, -3px); }
+  50% { transform: translate(-50%, -50%) translate(-1px, 2px); }
+  75% { transform: translate(-50%, -50%) translate(3px, 1px); }
+}
+
+@keyframes glowPulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+.gnode {
+  position: absolute;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.gnode--on {
+  width: 7px; height: 7px;
+  background: var(--color-ok);
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.4);
+  animation: drift 8s ease-in-out infinite, glowPulse 3s ease-in-out infinite;
+}
+
+.gnode--feat {
+  width: 12px; height: 12px;
+  background: var(--color-brand);
+  box-shadow: 0 0 10px rgba(232, 89, 12, 0.4), 0 0 30px rgba(232, 89, 12, 0.1);
+  animation: drift 6s ease-in-out infinite, glowPulse 2.5s ease-in-out infinite;
+}
+
+.gnode--off {
+  width: 5px; height: 5px;
+  background: #262626;
+}
+
+.gedge {
+  stroke: rgba(255,255,255,0.03);
+  stroke-width: 1;
+}
+
+.gedge--lit {
+  stroke: rgba(34, 197, 94, 0.08);
+}
+
+/* ── Terminal ── */
+@keyframes cursorBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes lineSlide {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.tm {
+  border-radius: 12px;
+  background: #0f0f0f;
+  overflow: hidden;
+  position: relative;
+}
+
+.tm::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  padding: 1px;
+  background: linear-gradient(
+    180deg,
+    rgba(255,255,255,0.06) 0%,
+    rgba(255,255,255,0.02) 40%,
+    transparent 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.tm-chrome {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 16px;
+  background: rgba(255,255,255,0.02);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+.tm-dot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  opacity: 0.8;
+}
+
+.tm-title {
+  font-size: 10px;
+  color: #444;
+  margin-left: 6px;
+  letter-spacing: 0.02em;
+}
+
+.tm-body {
+  padding: 20px 22px 24px;
+  font-size: 12px;
+  line-height: 1.9;
+  background: linear-gradient(180deg, #0c0c0c 0%, #0a0a0a 100%);
+}
+
+.tm-line { opacity: 0; }
+.tm-line.on {
+  animation: lineSlide 0.25s ease-out forwards;
+}
+
+.tm-p { color: #4ade80; }
+.tm-c { color: #e0e0e0; font-weight: 500; }
+.tm-o { color: #3a3a3a; }
+.tm-h { color: var(--color-brand); }
+
+.tm-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 15px;
+  background: #e0e0e0;
+  animation: cursorBlink 1.1s step-end infinite;
+  vertical-align: text-bottom;
+  margin-left: 1px;
+  opacity: 0.8;
+}
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .fade-up {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Background circle -->
+  <circle cx="128" cy="128" r="128" fill="#0a0a0a"/>
+  <circle cx="128" cy="128" r="124" fill="none" stroke="#e8590c" stroke-width="2" opacity="0.3"/>
+  <!-- Head -->
+  <rect x="64" y="76" width="128" height="114" rx="14" fill="#0a0a0a" stroke="#e8590c" stroke-width="6"/>
+  <!-- Antenna left -->
+  <rect x="96" y="38" width="10" height="42" rx="5" fill="#e8590c"/>
+  <circle cx="101" cy="36" r="7" fill="#e8590c"/>
+  <!-- Antenna right -->
+  <rect x="150" y="38" width="10" height="42" rx="5" fill="#e8590c"/>
+  <circle cx="155" cy="36" r="7" fill="#e8590c"/>
+  <!-- Eyes -->
+  <circle cx="104" cy="132" r="14" fill="#e8590c"/>
+  <circle cx="152" cy="132" r="14" fill="#e8590c"/>
+  <!-- Eye shine -->
+  <circle cx="99" cy="128" r="4" fill="#ff7b33" opacity="0.6"/>
+  <circle cx="147" cy="128" r="4" fill="#ff7b33" opacity="0.6"/>
+  <!-- Mouth -->
+  <rect x="96" cy="164" y="164" width="64" height="6" rx="3" fill="#e8590c"/>
+</svg>
