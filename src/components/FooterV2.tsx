@@ -52,7 +52,25 @@ export function FooterV2() {
             </div>
           </div>
         </div>
-        <div className="pt-6 border-t border-edge flex flex-col md:flex-row items-center justify-between gap-3">
+
+        {/* Glama badge row */}
+        <div className="py-5 border-t border-edge">
+          <a
+            href="https://glama.ai/mcp/servers/@codeislaw101/shareabot-mcp"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block hover:opacity-80 transition-opacity"
+            aria-label="Glama MCP rating — A in security, license, and quality"
+          >
+            <img
+              src="https://glama.ai/mcp/servers/@codeislaw101/shareabot-mcp/badge"
+              alt="Glama MCP rating: A in security, license, quality"
+              className="h-12 w-auto rounded-lg"
+            />
+          </a>
+        </div>
+
+        <div className="pt-5 border-t border-edge flex flex-col md:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-3 text-sm text-muted">
             <img src={isDark ? "/logo-dark.png" : "/logo-light.png"} alt="shareabot" className="h-7" />
             <span>&middot;</span>
@@ -65,20 +83,6 @@ export function FooterV2() {
             </a>
             <span>&middot;</span>
             <span>A2A Protocol</span>
-            <span>&middot;</span>
-            <a
-              href="https://glama.ai/mcp/servers/@codeislaw101/shareabot-mcp"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:opacity-80 transition-opacity"
-              aria-label="Glama MCP rating — A in security, license, quality"
-            >
-              <img
-                src="https://glama.ai/mcp/servers/@codeislaw101/shareabot-mcp/badge"
-                alt="Glama MCP rating"
-                className="h-5 w-auto"
-              />
-            </a>
           </div>
         </div>
       </div>
