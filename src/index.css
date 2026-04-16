@@ -2,14 +2,14 @@
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
 @theme {
-  --color-base: #0a0a0a;
-  --color-panel: #111111;
-  --color-panel2: #161616;
-  --color-edge: #1e1e1e;
-  --color-edge-h: #333333;
-  --color-txt: #d4d4d4;
-  --color-bright: #f5f5f5;
-  --color-muted: #777777;
+  --color-base: var(--t-base);
+  --color-panel: var(--t-panel);
+  --color-panel2: var(--t-panel2);
+  --color-edge: var(--t-edge);
+  --color-edge-h: var(--t-edge-h);
+  --color-txt: var(--t-txt);
+  --color-bright: var(--t-bright);
+  --color-muted: var(--t-muted);
   --color-brand: #e8590c;
   --color-brand-dim: #c2410c;
   --color-ok: #22c55e;
@@ -20,18 +20,60 @@
   --container-2xl: 720px;
 }
 
+/* Dark theme (default) */
+:root {
+  --t-base: #0a0a0a;
+  --t-panel: #111111;
+  --t-panel2: #161616;
+  --t-edge: #1e1e1e;
+  --t-edge-h: #333333;
+  --t-txt: #d4d4d4;
+  --t-bright: #f5f5f5;
+  --t-muted: #777777;
+  color-scheme: dark;
+}
+
+/* Light theme */
+[data-theme="light"] {
+  --t-base: #fafafa;
+  --t-panel: #ffffff;
+  --t-panel2: #f5f5f5;
+  --t-edge: #e5e5e5;
+  --t-edge-h: #d4d4d4;
+  --t-txt: #404040;
+  --t-bright: #0a0a0a;
+  --t-muted: #888888;
+  color-scheme: light;
+}
+
+/* System preference: light users get light unless they've chosen dark */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --t-base: #fafafa;
+    --t-panel: #ffffff;
+    --t-panel2: #f5f5f5;
+    --t-edge: #e5e5e5;
+    --t-edge-h: #d4d4d4;
+    --t-txt: #404040;
+    --t-bright: #0a0a0a;
+    --t-muted: #888888;
+    color-scheme: light;
+  }
+}
+
 @layer base {
   body {
     font-family: var(--font-mono);
-    background: var(--color-base);
-    color: var(--color-txt);
+    background: var(--t-base);
+    color: var(--t-txt);
     line-height: 1.6;
     font-size: 13px;
+    transition: background-color 0.2s, color 0.2s;
   }
 
   ::selection {
     background: var(--color-brand);
-    color: #000;
+    color: #fff;
   }
 
   input:focus, textarea:focus, select:focus, button:focus-visible {
@@ -42,21 +84,21 @@
   /* Scrollbars */
   * {
     scrollbar-width: thin;
-    scrollbar-color: var(--color-edge-h) var(--color-panel);
+    scrollbar-color: var(--t-edge-h) var(--t-panel);
   }
 
   ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { background: var(--color-panel); }
-  ::-webkit-scrollbar-thumb { background: var(--color-edge-h); border-radius: 3px; }
-  ::-webkit-scrollbar-thumb:hover { background: var(--color-muted); }
-  ::-webkit-scrollbar-corner { background: var(--color-panel); }
+  ::-webkit-scrollbar-track { background: var(--t-panel); }
+  ::-webkit-scrollbar-thumb { background: var(--t-edge-h); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--t-muted); }
+  ::-webkit-scrollbar-corner { background: var(--t-panel); }
 
   /* Select / dropdown styling */
   select {
     appearance: none;
-    background: var(--color-panel);
-    border: 1px solid var(--color-edge);
-    color: var(--color-bright);
+    background: var(--t-panel);
+    border: 1px solid var(--t-edge);
+    color: var(--t-bright);
     font-family: var(--font-mono);
     font-size: 12px;
     padding: 6px 28px 6px 10px;
@@ -66,11 +108,11 @@
     cursor: pointer;
   }
 
-  select:hover { border-color: var(--color-edge-h); }
+  select:hover { border-color: var(--t-edge-h); }
 
   option {
-    background: var(--color-panel);
-    color: var(--color-txt);
+    background: var(--t-panel);
+    color: var(--t-txt);
     padding: 4px 8px;
   }
 }

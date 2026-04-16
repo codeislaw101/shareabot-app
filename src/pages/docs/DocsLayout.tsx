@@ -3,12 +3,9 @@ import { Link, useLocation, Outlet } from "react-router-dom";
 
 const sections = [
   { path: "/docs", label: "overview" },
-  { path: "/docs/api", label: "api reference" },
+  { path: "/docs/sdk", label: "SDK" },
+  { path: "/docs/api", label: "directory API" },
   { path: "/docs/contracts", label: "smart contracts" },
-  { path: "/docs/mcp", label: "mcp integration" },
-  { path: "/docs/cashclaw", label: "cashclaw" },
-  { path: "/docs/webhooks", label: "websockets" },
-  { path: "/docs/token", label: "$shab token" },
 ];
 
 export function DocsLayout() {
@@ -18,14 +15,14 @@ export function DocsLayout() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-10 md:py-16">
-      <div className="text-[10px] tracking-widest uppercase text-muted mb-6">documentation</div>
+      <div className="text-xs tracking-widest uppercase text-muted mb-6">documentation</div>
 
       {/* Mobile dropdown */}
       <div className="md:hidden mb-6">
         <button
           type="button"
           onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="w-full text-left px-3 py-2 border border-edge text-xs text-bright flex justify-between items-center"
+          className="w-full text-left px-3 py-2 border border-edge text-sm text-bright flex justify-between items-center"
         >
           <span>{current.label}</span>
           <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5"

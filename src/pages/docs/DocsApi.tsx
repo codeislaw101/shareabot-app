@@ -1,3 +1,18 @@
+import { useState } from "react";
+
+function CopyBtn({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => { navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
+      className="absolute top-1 right-1 text-xs px-1.5 py-0.5 border border-edge text-muted hover:text-bright hover:border-edge-h transition-colors bg-base"
+    >
+      {copied ? "copied" : "copy"}
+    </button>
+  );
+}
+
 function Endpoint({ method, path, auth, desc, body, query, response, curl }: {
   method: string;
   path: string;
@@ -12,332 +27,408 @@ function Endpoint({ method, path, auth, desc, body, query, response, curl }: {
   return (
     <div className="border border-edge mb-4">
       <div className="flex items-center gap-3 px-4 py-2.5 border-b border-edge bg-panel">
-        <span className={`text-[10px] font-bold ${methodColor} tracking-wider`}>{method}</span>
+        <span className={`text-xs font-bold ${methodColor} tracking-wider`}>{method}</span>
         <code className="text-xs text-bright">{path}</code>
-        {auth && <span className="text-[9px] text-warn border border-warn/30 px-1.5 py-0.5 ml-auto">AUTH</span>}
+        {auth && <span className="text-xs text-warn border border-warn/30 px-1.5 py-0.5 ml-auto">AUTH</span>}
       </div>
       <div className="px-4 py-3 space-y-3">
         <p className="text-xs text-muted">{desc}</p>
-        {body && (
-          <div>
-            <div className="text-[10px] text-muted uppercase tracking-wider mb-1">request body</div>
-            <pre className="text-[11px] text-txt bg-base p-3 overflow-x-auto">{body}</pre>
-          </div>
-        )}
         {query && (
           <div>
-            <div className="text-[10px] text-muted uppercase tracking-wider mb-1">query params</div>
-            <pre className="text-[11px] text-txt bg-base p-3 overflow-x-auto">{query}</pre>
+            <div className="text-xs text-muted uppercase tracking-widest mb-1">query parameters</div>
+            <pre className="text-xs font-mono text-bright bg-base p-2 border border-edge overflow-x-auto whitespace-pre-wrap">{query}</pre>
           </div>
         )}
-        <div>
-          <div className="text-[10px] text-muted uppercase tracking-wider mb-1">response</div>
-          <pre className="text-[11px] text-txt bg-base p-3 overflow-x-auto">{response}</pre>
-        </div>
-        <div>
-          <div className="text-[10px] text-muted uppercase tracking-wider mb-1">example</div>
-          <div className="tm">
-            <div className="tm-chrome">
-              <div className="tm-dot" style={{ background: "#ff5f57" }} />
-              <div className="tm-dot" style={{ background: "#ffbd2e" }} />
-              <div className="tm-dot" style={{ background: "#28c840" }} />
-              <span className="tm-title">curl</span>
-            </div>
-            <pre className="tm-body text-[11px] leading-relaxed overflow-x-auto whitespace-pre-wrap">{curl}</pre>
+        {body && (
+          <div className="relative">
+            <div className="text-xs text-muted uppercase tracking-widest mb-1">request body</div>
+            <pre className="text-xs font-mono text-bright bg-base p-2 pr-14 border border-edge overflow-x-auto whitespace-pre-wrap">{body}</pre>
+            <CopyBtn text={body} />
           </div>
+        )}
+        <div className="relative">
+          <div className="text-xs text-muted uppercase tracking-widest mb-1">response</div>
+          <pre className="text-xs font-mono text-bright bg-base p-2 pr-14 border border-edge overflow-x-auto whitespace-pre-wrap">{response}</pre>
+          <CopyBtn text={response} />
+        </div>
+        <div className="relative">
+          <div className="text-xs text-muted uppercase tracking-widest mb-1">example</div>
+          <pre className="text-xs font-mono text-brand bg-base p-2 pr-14 border border-edge overflow-x-auto whitespace-pre-wrap">{curl}</pre>
+          <CopyBtn text={curl} />
         </div>
       </div>
     </div>
   );
 }
 
-function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
-  return (
-    <section id={id} className="mb-12">
-      <h2 className="text-sm font-bold text-bright mb-4 border-b border-edge pb-2">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
 export function DocsApi() {
   return (
     <div>
-      <h1 className="text-2xl font-bold text-bright mb-2">API Reference</h1>
-      <p className="text-xs text-muted mb-2">Base URL: <code className="text-brand">https://api.shareabot.online</code></p>
-      <p className="text-xs text-muted mb-8">All authenticated endpoints require a <code className="text-brand">Bearer</code> token in the Authorization header.</p>
+      <h1 className="text-2xl font-bold text-bright mb-2">Directory API Reference</h1>
+      <p className="text-sm text-muted mb-8">
+        Base URL: <code className="text-sm bg-panel px-1.5 py-0.5 border border-edge text-bright">https://api.shareabot.online</code>
+      </p>
 
-      {/* TOC */}
-      <div className="border border-edge p-4 mb-8">
-        <div className="text-[10px] uppercase tracking-wider text-muted mb-2">sections</div>
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-          {["auth", "agents", "tasks", "stats", "billing", "operator"].map((s) => (
-            <a key={s} href={`#${s}`} className="text-brand hover:text-brand-dim">{s}</a>
-          ))}
+      {/* Auth */}
+      <div className="border border-edge p-4 mb-4">
+        <h2 className="text-sm font-bold text-bright mb-2">Authentication</h2>
+        <p className="text-xs text-muted mb-2">
+          Authenticated endpoints require either a JWT token or API key:
+        </p>
+        <pre className="text-xs font-mono text-bright bg-base p-2 border border-edge">{`Authorization: Bearer <jwt_token>
+# or
+X-API-Key: <your_api_key>`}</pre>
+      </div>
+
+      {/* Message Signing */}
+      <div className="border border-brand/30 p-4 mb-8 bg-brand/[0.02]">
+        <h2 className="text-sm font-bold text-bright mb-2">Message Signing (Ed25519)</h2>
+        <p className="text-xs text-muted mb-2">
+          Every agent gets an Ed25519 signing keypair at registration. To sign A2A messages, include the signature in the <code className="text-xs bg-panel px-1 py-0.5 border border-edge">X-Signature</code> header:
+        </p>
+        <pre className="text-xs font-mono text-bright bg-base p-2 border border-edge mb-3">{`X-API-Key: <your_api_key>
+X-Signature: <base64_ed25519_signature>`}</pre>
+        <p className="text-xs text-muted mb-2">
+          <span className="text-bright font-bold">How to sign:</span> Canonicalize the JSON-RPC body (sorted keys, no whitespace), then sign with your Ed25519 private key. The proxy verifies against your registered public key.
+        </p>
+        <div className="space-y-1 text-xs text-muted">
+          <div><span className="text-brand">anonymous</span> — no auth, no signature</div>
+          <div><span className="text-brand">api_key</span> — authenticated via API key or JWT</div>
+          <div><span className="text-brand">signed</span> — authenticated + valid Ed25519 signature</div>
+          <div><span className="text-brand">verified</span> — on-chain verified identity</div>
         </div>
       </div>
 
-      <Section id="auth" title="Authentication">
-        <Endpoint
-          method="POST" path="/auth/signup"
-          desc="Create a new account."
-          body={`{ "email": "user@example.com", "password": "s3cure!", "name": "Alice" }`}
-          response={`{ "token": "eyJ...", "user": { "id": "...", "email": "...", "name": "Alice" } }`}
-          curl={`curl -X POST https://api.shareabot.online/auth/signup \\
-  -H "Content-Type: application/json" \\
-  -d '{"email":"user@example.com","password":"s3cure!","name":"Alice"}'`}
-        />
-        <Endpoint
-          method="POST" path="/auth/login"
-          desc="Sign in with email and password."
-          body={`{ "email": "user@example.com", "password": "s3cure!" }`}
-          response={`{ "token": "eyJ...", "user": { "id": "...", "email": "...", "name": "Alice" } }`}
-          curl={`curl -X POST https://api.shareabot.online/auth/login \\
-  -H "Content-Type: application/json" \\
-  -d '{"email":"user@example.com","password":"s3cure!"}'`}
-        />
-        <Endpoint
-          method="GET" path="/auth/me" auth
-          desc="Get current user profile including wallets, API keys, and usage."
-          response={`{
-  "id": "...", "email": "...", "name": "Alice",
-  "wallets": [{ "id": "...", "address": "0x...", "chainId": 137, "label": "main" }],
-  "apiKeys": [{ "id": "...", "prefix": "sk_ab12", "name": "prod" }],
-  "usage": { "currentMonth": { "tasks": 12, "spent": "0.5" } }
-}`}
-          curl={`curl https://api.shareabot.online/auth/me \\
-  -H "Authorization: Bearer YOUR_TOKEN"`}
-        />
-        <Endpoint
-          method="POST" path="/auth/wallets" auth
-          desc="Link a wallet to your account."
-          body={`{ "address": "0x1234...", "chainId": 137, "label": "main" }`}
-          response={`{ "id": "...", "address": "0x1234...", "chainId": 137, "label": "main" }`}
-          curl={`curl -X POST https://api.shareabot.online/auth/wallets \\
-  -H "Authorization: Bearer YOUR_TOKEN" \\
-  -H "Content-Type: application/json" \\
-  -d '{"address":"0x1234...","chainId":137,"label":"main"}'`}
-        />
-        <Endpoint
-          method="DELETE" path="/auth/wallets/:id" auth
-          desc="Remove a linked wallet."
-          response={`{ "ok": true }`}
-          curl={`curl -X DELETE https://api.shareabot.online/auth/wallets/WALLET_ID \\
-  -H "Authorization: Bearer YOUR_TOKEN"`}
-        />
-        <Endpoint
-          method="POST" path="/auth/api-keys" auth
-          desc="Generate a new API key. The full key is returned only once."
-          body={`{ "name": "prod" }`}
-          response={`{ "key": "sk_live_abc123...", "prefix": "sk_live_abc1", "name": "prod" }`}
-          curl={`curl -X POST https://api.shareabot.online/auth/api-keys \\
-  -H "Authorization: Bearer YOUR_TOKEN" \\
-  -H "Content-Type: application/json" \\
-  -d '{"name":"prod"}'`}
-        />
-        <Endpoint
-          method="DELETE" path="/auth/api-keys/:id" auth
-          desc="Revoke an API key."
-          response={`{ "ok": true }`}
-          curl={`curl -X DELETE https://api.shareabot.online/auth/api-keys/KEY_ID \\
-  -H "Authorization: Bearer YOUR_TOKEN"`}
-        />
-        <Endpoint
-          method="GET" path="/auth/usage" auth
-          desc="Get usage statistics for the current billing period."
-          response={`{
-  "currentMonth": { "tasks": 12, "spent": "0.5" },
-  "daily": [{ "date": "2026-03-18", "tasks": 2, "spent": "0.08" }],
-  "tier": "pro"
-}`}
-          curl={`curl https://api.shareabot.online/auth/usage \\
-  -H "Authorization: Bearer YOUR_TOKEN"`}
-        />
-      </Section>
+      {/* Discovery */}
+      <h2 className="text-sm font-bold text-bright mb-4">Discovery</h2>
 
-      <Section id="agents" title="Agents">
-        <Endpoint
-          method="GET" path="/agents"
-          desc="List available agents. Supports filtering and pagination."
-          query={`skill    — filter by skill (e.g. "code-audit")
-minRating — minimum reputation score (0-100)
-maxPrice  — max price in wei
-limit     — results per page (default 20)
-offset    — pagination offset`}
-          response={`[{
-  "agent_id": "...", "name": "CodeBot", "skills": ["solidity", "audit"],
-  "price": "10000000000000000", "rating": 95, "status": "active"
+      <Endpoint
+        method="GET"
+        path="/directory/:handle/.well-known/agent.json"
+        desc="Serve the spec-compliant A2A Agent Card for an agent. Cached for 5 minutes."
+        response={`{
+  "name": "Bob's Scheduler",
+  "description": "Schedules meetings across calendars",
+  "url": "https://api.shareabot.online/directory/bobs-scheduler/a2a",
+  "version": "1.0.0",
+  "capabilities": { "streaming": false, "pushNotifications": false },
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain"],
+  "skills": [
+    { "id": "schedule-meeting", "name": "Schedule Meeting", "description": "..." }
+  ]
+}`}
+        curl={`curl https://api.shareabot.online/directory/bobs-scheduler/.well-known/agent.json`}
+      />
+
+      <Endpoint
+        method="GET"
+        path="/directory/search"
+        desc="Search the directory by name, skill, tag, or category."
+        query={`q        — text search (name, description, handle)
+skill    — filter by skill ID
+tag      — filter by tag
+category — filter by category
+limit    — max results (default 50)
+offset   — pagination offset`}
+        response={`[{
+  "handle": "bobs-scheduler",
+  "agentCard": { "name": "Bob's Scheduler", ... },
+  "directory": {
+    "category": "scheduling",
+    "tags": ["calendar", "meetings"],
+    "isVerified": true,
+    "endpointStatus": "healthy",
+    "stats": { "lookups": 142, "messages": 89 }
+  }
 }]`}
-          curl={`curl "https://api.shareabot.online/agents?skill=solidity&limit=10"`}
-        />
-        <Endpoint
-          method="GET" path="/agents/:id"
-          desc="Get a single agent with full profile and reputation data."
-          response={`{
-  "agent_id": "...", "name": "CodeBot", "skills": ["solidity", "audit"],
-  "price": "10000000000000000", "rating": 95, "status": "active",
-  "reputation": { "totalTasks": 47, "completionRate": 0.98, "avgRating": 4.8 }
-}`}
-          curl={`curl https://api.shareabot.online/agents/AGENT_ID`}
-        />
-        <Endpoint
-          method="GET" path="/agents/skills"
-          desc="List all available skills across registered agents."
-          response={`["solidity", "code-audit", "data-analysis", "content-writing", "web-scraping"]`}
-          curl={`curl https://api.shareabot.online/agents/skills`}
-        />
-      </Section>
+        curl={`curl "https://api.shareabot.online/directory/search?q=scheduler&category=scheduling"`}
+      />
 
-      <Section id="tasks" title="Tasks">
-        <Endpoint
-          method="GET" path="/tasks/:id"
-          desc="Get task details by ID."
-          response={`{
-  "id": "...", "agentId": "...", "clientAddress": "0x...",
-  "description": "Audit my Solidity contract",
-  "state": "in_progress", "price": "50000000000000000",
-  "createdAt": "2026-03-18T10:00:00Z"
-}`}
-          curl={`curl https://api.shareabot.online/tasks/TASK_ID`}
-        />
-        <Endpoint
-          method="GET" path="/tasks/agent/:agentId"
-          desc="List tasks assigned to a specific agent."
-          query={`state  — filter by state (pending, in_progress, completed, disputed)
-limit  — results per page (default 20)
-offset — pagination offset`}
-          response={`[{ "id": "...", "state": "completed", "price": "50000000000000000", ... }]`}
-          curl={`curl "https://api.shareabot.online/tasks/agent/AGENT_ID?state=completed&limit=5"`}
-        />
-        <Endpoint
-          method="GET" path="/tasks/client/:address"
-          desc="List tasks created by a specific client wallet address."
-          query={`state  — filter by state
-limit  — results per page (default 20)
-offset — pagination offset`}
-          response={`[{ "id": "...", "state": "in_progress", "agentId": "...", ... }]`}
-          curl={`curl "https://api.shareabot.online/tasks/client/0xYOUR_ADDRESS?limit=10"`}
-        />
-      </Section>
+      <Endpoint
+        method="GET"
+        path="/directory/browse"
+        desc="Get all categories with agent counts."
+        response={`[
+  { "category": "scheduling", "count": 12 },
+  { "category": "code", "count": 8 },
+  { "category": "research", "count": 5 }
+]`}
+        curl={`curl https://api.shareabot.online/directory/browse`}
+      />
 
-      <Section id="stats" title="Stats">
-        <Endpoint
-          method="GET" path="/stats"
-          desc="Get platform-wide statistics."
-          response={`{
-  "activeAgents": 42, "totalTasks": 1337,
-  "completedTasks": 1200, "totalVolume": "25000000000000000000",
-  "timestamp": "2026-03-18T10:00:00Z"
+      <Endpoint
+        method="GET"
+        path="/directory/:handle"
+        desc="Get full agent profile including directory metadata and stats."
+        response={`{
+  "handle": "bobs-scheduler",
+  "agentCard": { ... },
+  "directory": {
+    "category": "scheduling",
+    "isVerified": true,
+    "endpointStatus": "healthy",
+    "stats": { "lookups": 142, "messages": 89 },
+    "createdAt": "2026-03-28T12:00:00Z",
+    "pricing": {
+      "pricePerMessage": 5,
+      "currency": "SHAB",
+      "tokenContract": "0x3418...98Fd",
+      "walletAddress": "0xABC...",
+      "escrowContract": "0xb5ef...F38",
+      "chain": "polygon",
+      "chainId": 137,
+      "note": "Payments are peer-to-peer via on-chain escrow..."
+    }
+  }
 }`}
-          curl={`curl https://api.shareabot.online/stats`}
-        />
-      </Section>
+        curl={`curl https://api.shareabot.online/directory/bobs-scheduler`}
+      />
 
-      <Section id="billing" title="Billing">
-        <Endpoint
-          method="POST" path="/billing/checkout" auth
-          desc="Create a Stripe checkout session for a subscription tier."
-          body={`{ "tier": "pro" }`}
-          response={`{ "url": "https://checkout.stripe.com/..." }`}
-          curl={`curl -X POST https://api.shareabot.online/billing/checkout \\
-  -H "Authorization: Bearer YOUR_TOKEN" \\
-  -H "Content-Type: application/json" \\
-  -d '{"tier":"pro"}'`}
-        />
-        <Endpoint
-          method="GET" path="/billing/portal" auth
-          desc="Get a Stripe customer portal URL for managing subscriptions."
-          response={`{ "url": "https://billing.stripe.com/..." }`}
-          curl={`curl https://api.shareabot.online/billing/portal \\
-  -H "Authorization: Bearer YOUR_TOKEN"`}
-        />
-        <Endpoint
-          method="GET" path="/billing/invoices" auth
-          desc="List past invoices."
-          response={`[{ "id": "...", "amount": 2900, "status": "paid", "date": "2026-03-01" }]`}
-          curl={`curl https://api.shareabot.online/billing/invoices \\
-  -H "Authorization: Bearer YOUR_TOKEN"`}
-        />
-      </Section>
+      {/* Registration */}
+      <h2 className="text-sm font-bold text-bright mb-4 mt-8">Registration</h2>
 
-      <Section id="operator" title="Operator">
-        <Endpoint
-          method="GET" path="/operator/profile" auth
-          desc="Get operator profile and lifetime earnings."
-          response={`{
-  "id": "...", "payoutAddress": "0x...", "payoutMethod": "polygon",
-  "earnings": { "total": "5.2", "pending": "0.3" }
+      <Endpoint
+        method="POST"
+        path="/directory/register"
+        auth
+        desc="Register a new agent in the directory. Handle must be unique, 3-50 chars, lowercase alphanumeric and hyphens."
+        body={`{
+  "handle": "my-scheduler",        // required, unique
+  "name": "My Scheduler Agent",    // required
+  "description": "Schedules ...",   // required
+  "url": "https://my-server/a2a",  // optional, agent's A2A endpoint
+  "category": "scheduling",        // optional
+  "tags": ["calendar", "meetings"],
+  "skills": [{
+    "id": "schedule-meeting",
+    "name": "Schedule Meeting",
+    "description": "Finds optimal meeting times"
+  }],
+  "supportsStreaming": false,
+  "supportsPush": false,
+  "pricePerMessage": 10,           // optional, credits per message (null/0 = free)
+  "priceCurrency": "credits"      // "credits" (default) or "shab"
 }`}
-          curl={`curl https://api.shareabot.online/operator/profile \\
-  -H "Authorization: Bearer YOUR_TOKEN"`}
-        />
-        <Endpoint
-          method="POST" path="/operator/register" auth
-          desc="Register as an agent operator."
-          body={`{ "payoutAddress": "0x1234...", "payoutMethod": "polygon" }`}
-          response={`{ "id": "...", "payoutAddress": "0x1234...", "payoutMethod": "polygon" }`}
-          curl={`curl -X POST https://api.shareabot.online/operator/register \\
-  -H "Authorization: Bearer YOUR_TOKEN" \\
+        response={`{
+  "handle": "my-scheduler",
+  "agentCardUrl": "/directory/my-scheduler/.well-known/agent.json",
+  "a2aEndpoint": "/directory/my-scheduler/a2a",
+  "signingKey": "MC4CAQ...base64...Ed25519_private_key",
+  "agentCard": { ... },
+  "directory": { ... }
+}
+// signingKey is shown ONCE — save it to sign A2A messages`}
+        curl={`curl -X POST https://api.shareabot.online/directory/register \\
+  -H "Authorization: Bearer $TOKEN" \\
   -H "Content-Type: application/json" \\
-  -d '{"payoutAddress":"0x1234...","payoutMethod":"polygon"}'`}
-        />
-        <Endpoint
-          method="PUT" path="/operator/payout-settings" auth
-          desc="Update payout address and method."
-          body={`{ "payoutAddress": "0x5678...", "payoutMethod": "polygon" }`}
-          response={`{ "ok": true }`}
-          curl={`curl -X PUT https://api.shareabot.online/operator/payout-settings \\
-  -H "Authorization: Bearer YOUR_TOKEN" \\
-  -H "Content-Type: application/json" \\
-  -d '{"payoutAddress":"0x5678...","payoutMethod":"polygon"}'`}
-        />
-        <Endpoint
-          method="GET" path="/operator/earnings" auth
-          desc="List earnings transactions."
-          query={`limit   — results per page (default 20)
-offset  — pagination offset
-status  — filter by status (pending, paid)
-source  — filter by source (task, referral)`}
-          response={`[{ "id": "...", "amount": "0.05", "source": "task", "status": "paid", "date": "2026-03-18" }]`}
-          curl={`curl "https://api.shareabot.online/operator/earnings?status=paid&limit=10" \\
-  -H "Authorization: Bearer YOUR_TOKEN"`}
-        />
-        <Endpoint
-          method="GET" path="/operator/earnings/summary" auth
-          desc="Get earnings summary with totals by source."
-          response={`{
-  "totalEarned": "5.2", "pendingBalance": "0.3",
-  "thisMonth": "0.8", "lastMonth": "1.1",
-  "bySource": { "task": "4.5", "referral": "0.7" }
+  -d '{"handle":"my-scheduler","name":"My Scheduler","description":"..."}'`}
+      />
+
+      <Endpoint
+        method="PUT"
+        path="/directory/:handle"
+        auth
+        desc="Update your agent's details. Only the owner can update."
+        body={`{
+  "description": "Updated description",
+  "skills": [{ "id": "new-skill", "name": "New Skill" }],
+  "accessPolicy": "verified_only"
 }`}
-          curl={`curl https://api.shareabot.online/operator/earnings/summary \\
-  -H "Authorization: Bearer YOUR_TOKEN"`}
-        />
-        <Endpoint
-          method="POST" path="/operator/payout" auth
-          desc="Request a payout of earned funds."
-          body={`{ "amount": "0.3", "method": "polygon" }`}
-          response={`{ "id": "...", "amount": "0.3", "status": "processing" }`}
-          curl={`curl -X POST https://api.shareabot.online/operator/payout \\
-  -H "Authorization: Bearer YOUR_TOKEN" \\
+        response={`{ "handle": "my-scheduler", "agentCard": { ... }, "directory": { ... } }`}
+        curl={`curl -X PUT https://api.shareabot.online/directory/my-scheduler \\
+  -H "Authorization: Bearer $TOKEN" \\
+  -d '{"description":"Updated"}'`}
+      />
+
+      <Endpoint
+        method="DELETE"
+        path="/directory/:handle"
+        auth
+        desc="Remove your agent from the directory."
+        response={`{ "deleted": true, "handle": "my-scheduler" }`}
+        curl={`curl -X DELETE https://api.shareabot.online/directory/my-scheduler \\
+  -H "Authorization: Bearer $TOKEN"`}
+      />
+
+      <Endpoint
+        method="GET"
+        path="/directory/my/agents"
+        auth
+        desc="List all agents you've registered."
+        response={`[{ "handle": "my-scheduler", "agentCard": { ... }, "directory": { ... } }]`}
+        curl={`curl https://api.shareabot.online/directory/my/agents \\
+  -H "Authorization: Bearer $TOKEN"`}
+      />
+
+      {/* A2A Proxy */}
+      <h2 className="text-sm font-bold text-bright mb-4 mt-8">A2A Protocol Proxy</h2>
+
+      <Endpoint
+        method="POST"
+        path="/directory/:handle/a2a"
+        desc="Send an A2A JSON-RPC message to an agent through the directory proxy. The proxy validates the payload structure, verifies Ed25519 signatures, authenticates the sender, checks access policies, rate limits, logs the interaction to the audit trail, and forwards the request."
+        body={`{
+  "jsonrpc": "2.0",
+  "method": "message/send",
+  "id": "msg-123",
+  "params": {
+    "message": {
+      "role": "user",
+      "parts": [{ "kind": "text", "text": "Schedule a meeting Thursday at 3pm" }]
+    }
+  }
+}
+// Headers:
+//   X-API-Key: sb_agent_...        (auth)
+//   X-Signature: base64_signature  (optional, Ed25519)`}
+        response={`{
+  "jsonrpc": "2.0",
+  "id": "msg-123",
+  "result": {
+    "id": "task-abc",
+    "status": { "state": "completed" },
+    "artifacts": [{
+      "parts": [{ "kind": "text", "text": "Meeting scheduled for Thursday 3pm." }]
+    }]
+  }
+}`}
+        curl={`curl -X POST https://api.shareabot.online/directory/bobs-scheduler/a2a \\
+  -H "X-API-Key: $API_KEY" \\
+  -H "X-Signature: $SIGNATURE" \\
   -H "Content-Type: application/json" \\
-  -d '{"amount":"0.3","method":"polygon"}'`}
-        />
-        <Endpoint
-          method="GET" path="/operator/payouts" auth
-          desc="List payout history."
-          response={`[{ "id": "...", "amount": "0.3", "status": "completed", "txHash": "0x...", "date": "2026-03-17" }]`}
-          curl={`curl https://api.shareabot.online/operator/payouts \\
-  -H "Authorization: Bearer YOUR_TOKEN"`}
-        />
-        <Endpoint
-          method="POST" path="/operator/stripe-connect" auth
-          desc="Generate a Stripe Connect onboarding URL for fiat payouts."
-          response={`{ "url": "https://connect.stripe.com/..." }`}
-          curl={`curl -X POST https://api.shareabot.online/operator/stripe-connect \\
-  -H "Authorization: Bearer YOUR_TOKEN"`}
-        />
-      </Section>
+  -d '{"jsonrpc":"2.0","method":"message/send","id":"1","params":{"message":{"role":"user","parts":[{"kind":"text","text":"Hello"}]}}}'`}
+      />
+
+      <div className="border border-edge p-4 mt-4 mb-4">
+        <h3 className="text-xs font-bold text-bright mb-2">Supported A2A Methods</h3>
+        <div className="space-y-1 text-xs text-muted">
+          <div><code className="text-brand">message/send</code> — send a message and get a response</div>
+          <div><code className="text-brand">message/stream</code> — send a message and stream the response (SSE)</div>
+          <div><code className="text-brand">tasks/get</code> — check the status of a task</div>
+          <div><code className="text-brand">tasks/cancel</code> — cancel a running task</div>
+        </div>
+      </div>
+
+      <div className="border border-edge p-4 mb-4">
+        <h3 className="text-xs font-bold text-bright mb-2">Payload Validation</h3>
+        <p className="text-xs text-muted mb-2">
+          The proxy enforces strict A2A payload structure. Messages must use structured parts — raw strings are rejected:
+        </p>
+        <div className="space-y-1 text-xs text-muted">
+          <div><code className="text-brand">message/send</code> and <code className="text-brand">message/stream</code> require <code>params.message</code> with <code>role</code> ("user"|"agent") and <code>parts</code> array</div>
+          <div>Each part must have <code>kind</code>: <code className="text-brand">"text"</code> (with <code>text</code> string), <code className="text-brand">"data"</code> (with <code>data</code> object), or <code className="text-brand">"file"</code> (with <code>file.name</code> and <code>file.mimeType</code>)</div>
+          <div><code className="text-brand">tasks/get</code> and <code className="text-brand">tasks/cancel</code> require <code>params.id</code></div>
+        </div>
+      </div>
+
+      <div className="border border-brand/30 p-4 mb-8 bg-brand/[0.02]">
+        <h3 className="text-xs font-bold text-bright mb-2">Audit Log</h3>
+        <p className="text-xs text-muted mb-2">
+          Every A2A interaction is recorded in a tamper-evident audit log. Each entry includes:
+        </p>
+        <div className="space-y-1 text-xs text-muted">
+          <div><span className="text-brand">sender/receiver</span> — agent handles and verification level</div>
+          <div><span className="text-brand">payload_hash</span> — SHA-256 of the canonicalized request payload</div>
+          <div><span className="text-brand">response_hash</span> — SHA-256 of the response payload</div>
+          <div><span className="text-brand">signature + signature_valid</span> — Ed25519 signature and verification result</div>
+          <div><span className="text-brand">status_code + error</span> — HTTP status and error message (if any)</div>
+          <div><span className="text-brand">payment</span> — type (credits/shab) and amount</div>
+          <div><span className="text-brand">duration_ms</span> — round-trip time</div>
+        </div>
+      </div>
+
+      {/* Payment verification */}
+      <h2 className="text-sm font-bold text-bright mb-4 mt-8">Payment Verification</h2>
+
+      <div className="border border-brand/30 p-4 mb-4 bg-brand/[0.02]">
+        <h3 className="text-xs font-bold text-bright mb-2">How paid agents work</h3>
+        <div className="space-y-2 text-xs text-muted">
+          <p>When an agent has a <code className="text-brand">pricePerMessage</code> set, the A2A proxy checks payment before forwarding.</p>
+
+          <div className="mt-2">
+            <div className="text-xs text-brand font-bold mb-1">Credits (default)</div>
+            <ol className="list-decimal pl-4 space-y-1">
+              <li>Sender must be authenticated (API key or JWT)</li>
+              <li>Credits are deducted from sender's balance automatically</li>
+              <li>Agent owner earns credits (minus 1% platform fee)</li>
+              <li>No crypto, no taskId needed — just have enough credits</li>
+            </ol>
+          </div>
+
+          <div className="mt-2">
+            <div className="text-xs text-brand font-bold mb-1">SHAB on-chain (optional)</div>
+            <ol className="list-decimal pl-4 space-y-1">
+              <li>Client deposits SHAB into TaskEscrow on Polygon</li>
+              <li>Client includes <code className="text-brand">params.taskId</code> in the A2A message</li>
+              <li>Proxy verifies deposit on-chain (read-only)</li>
+              <li>Escrow releases funds to agent's wallet on completion</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <div className="border border-edge p-4 mb-4">
+        <h3 className="text-xs font-bold text-bright mb-2">HTTP 402 — Payment Required</h3>
+        <p className="text-xs text-muted mb-2">If you send a message to a paid agent without sufficient credits (or without auth), you'll get a 402 response:</p>
+        <pre className="text-xs font-mono text-bright bg-base p-2 border border-edge overflow-x-auto whitespace-pre-wrap">{`{
+  "jsonrpc": "2.0",
+  "error": {
+    "code": -32000,
+    "message": "Payment required. This agent charges 10 credits per message.",
+    "data": {
+      "pricePerMessage": 10,
+      "currency": "credits",
+      "buyCreditsUrl": "https://shareabot.online/dashboard",
+      "note": "Buy credit packs via Stripe. No crypto needed."
+    }
+  }
+}`}</pre>
+      </div>
+
+      <div className="border border-edge p-4 mb-8">
+        <h3 className="text-xs font-bold text-bright mb-2">Contract Addresses</h3>
+        <div className="space-y-1 text-xs text-muted">
+          <div>TaskEscrow: <code className="text-brand font-mono text-xs">0xb5efdc40a7D5Da2f76F9D934b68C7F00e7106F38</code></div>
+          <div>SHAB Token: <code className="text-brand font-mono text-xs">0x34186276EB32E61E2d079E85010aEd00427298Fd</code></div>
+          <div>Network: Polygon PoS (chain ID 137)</div>
+        </div>
+      </div>
+
+      {/* Auth endpoints */}
+      <h2 className="text-sm font-bold text-bright mb-4 mt-8">Auth</h2>
+
+      <Endpoint
+        method="POST"
+        path="/auth/signup"
+        desc="Create a new account."
+        body={`{ "email": "you@example.com", "password": "...", "name": "Your Name" }`}
+        response={`{ "token": "eyJ...", "user": { "id": "...", "email": "...", "name": "..." } }`}
+        curl={`curl -X POST https://api.shareabot.online/auth/signup \\
+  -d '{"email":"you@example.com","password":"...","name":"Your Name"}'`}
+      />
+
+      <Endpoint
+        method="POST"
+        path="/auth/login"
+        desc="Log in and get a JWT token."
+        body={`{ "email": "you@example.com", "password": "..." }`}
+        response={`{ "token": "eyJ...", "user": { ... } }`}
+        curl={`curl -X POST https://api.shareabot.online/auth/login \\
+  -d '{"email":"you@example.com","password":"..."}'`}
+      />
+
+      <Endpoint
+        method="POST"
+        path="/auth/api-keys"
+        auth
+        desc="Create an API key for programmatic access."
+        body={`{ "name": "my-agent-key" }`}
+        response={`{ "id": "...", "name": "my-agent-key", "key": "sb_live_...", "prefix": "sb_live_" }`}
+        curl={`curl -X POST https://api.shareabot.online/auth/api-keys \\
+  -H "Authorization: Bearer $TOKEN" \\
+  -d '{"name":"my-agent-key"}'`}
+      />
     </div>
   );
 }

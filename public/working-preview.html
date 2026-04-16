@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Working Animation Concepts</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+  * { margin: 0; box-sizing: border-box; }
+  body { background: #0a0a0a; color: #d4d4d4; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #1e1e1e; min-height: 100vh; }
+  .cell { background: #0a0a0a; display: flex; align-items: center; justify-content: center; flex-direction: column; padding: 40px; gap: 16px; }
+  .cell-label { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: #777; margin-bottom: 8px; }
+
+  /* ── CONCEPT 1: Orbital dots ── */
+  .orbital { position: relative; width: 64px; height: 64px; }
+  .orbital-ring {
+    position: absolute; inset: 0;
+    border: 1px solid #1e1e1e;
+    border-radius: 50%;
+    animation: orbitalSpin 8s linear infinite;
+  }
+  .orbital-ring:nth-child(2) { inset: 8px; animation-duration: 6s; animation-direction: reverse; }
+  .orbital-ring:nth-child(3) { inset: 16px; animation-duration: 4s; }
+  .orbital-dot {
+    position: absolute; width: 6px; height: 6px;
+    background: #e8590c; border-radius: 50%;
+    top: -3px; left: 50%; margin-left: -3px;
+    box-shadow: 0 0 8px rgba(232, 89, 12, 0.6);
+  }
+  .orbital-ring:nth-child(2) .orbital-dot { background: #f97316; width: 4px; height: 4px; top: -2px; margin-left: -2px; }
+  .orbital-ring:nth-child(3) .orbital-dot { background: #fb923c; width: 3px; height: 3px; top: -1.5px; margin-left: -1.5px; }
+  .orbital-center {
+    position: absolute; inset: 24px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: #e8590c;
+  }
+  @keyframes orbitalSpin { to { transform: rotate(360deg); } }
+
+  /* ── CONCEPT 2: Pulse bars ── */
+  .pulse-bars { display: flex; align-items: end; gap: 3px; height: 40px; }
+  .pulse-bar {
+    width: 4px; background: #e8590c; border-radius: 1px;
+    animation: pulseBar 1.2s ease-in-out infinite;
+  }
+  .pulse-bar:nth-child(1) { animation-delay: 0s; }
+  .pulse-bar:nth-child(2) { animation-delay: 0.1s; }
+  .pulse-bar:nth-child(3) { animation-delay: 0.2s; }
+  .pulse-bar:nth-child(4) { animation-delay: 0.3s; }
+  .pulse-bar:nth-child(5) { animation-delay: 0.4s; }
+  .pulse-bar:nth-child(6) { animation-delay: 0.5s; }
+  .pulse-bar:nth-child(7) { animation-delay: 0.6s; }
+  .pulse-bar:nth-child(8) { animation-delay: 0.7s; }
+  @keyframes pulseBar {
+    0%, 100% { height: 8px; opacity: 0.3; }
+    50% { height: 36px; opacity: 1; }
+  }
+
+  /* ── CONCEPT 3: Code stream ── */
+  .code-stream { position: relative; width: 200px; height: 80px; overflow: hidden; }
+  .code-line {
+    font-size: 10px; color: #333; white-space: nowrap;
+    animation: codeSlide 3s linear infinite;
+    position: absolute; left: 0;
+  }
+  .code-line.active { color: #e8590c; text-shadow: 0 0 6px rgba(232, 89, 12, 0.3); }
+  .code-line:nth-child(1) { top: 0; animation-delay: 0s; }
+  .code-line:nth-child(2) { top: 16px; animation-delay: 0.5s; }
+  .code-line:nth-child(3) { top: 32px; animation-delay: 1s; }
+  .code-line:nth-child(4) { top: 48px; animation-delay: 1.5s; }
+  .code-line:nth-child(5) { top: 64px; animation-delay: 2s; }
+  @keyframes codeSlide {
+    0% { opacity: 0; transform: translateY(4px); }
+    10% { opacity: 1; transform: translateY(0); }
+    80% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  /* ── CONCEPT 4: Hex spinner (selected) ── */
+  .hex-spinner { position: relative; width: 80px; height: 80px; }
+  .hex-ring {
+    position: absolute; inset: 0;
+    border: 1px solid #1e1e1e; border-top-color: #e8590c;
+    animation: hexSpin 1.5s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+  }
+  .hex-ring:nth-child(1) { border-width: 2px; }
+  .hex-ring:nth-child(2) { inset: 10px; animation-delay: -0.2s; border-top-color: #f97316; }
+  .hex-ring:nth-child(3) { inset: 20px; animation-delay: -0.4s; border-top-color: #fb923c; }
+  .hex-logo {
+    position: absolute; inset: 28px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: #f5f5f5; letter-spacing: -0.05em;
+  }
+  .hex-logo span { color: #e8590c; }
+  @keyframes hexSpin { to { transform: rotate(360deg); } }
+
+  /* ── CONCEPT 5: Typing dots with brand ── */
+  .typing { display: flex; gap: 6px; align-items: center; }
+  .typing-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #e8590c;
+    animation: typingBounce 1.4s ease-in-out infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typingBounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.3; }
+    30% { transform: translateY(-8px); opacity: 1; }
+  }
+
+  /* ── CONCEPT 6: Progress trace ── */
+  .trace { position: relative; width: 200px; height: 4px; background: #1e1e1e; overflow: hidden; }
+  .trace-bar {
+    position: absolute; top: 0; left: 0; height: 100%;
+    width: 40%; background: linear-gradient(90deg, transparent, #e8590c, transparent);
+    animation: traceSlide 2s ease-in-out infinite;
+  }
+  @keyframes traceSlide {
+    0% { left: -40%; }
+    100% { left: 100%; }
+  }
+
+  /* ── CONCEPT 7: DNA helix ── */
+  .dna { display: flex; gap: 4px; align-items: center; height: 40px; }
+  .dna-strand {
+    width: 3px; border-radius: 1px;
+    animation: dnaWave 2s ease-in-out infinite;
+  }
+  .dna-strand:nth-child(odd) { background: #e8590c; }
+  .dna-strand:nth-child(even) { background: #333; }
+  @keyframes dnaWave {
+    0%, 100% { height: 8px; }
+    25% { height: 32px; }
+    50% { height: 8px; }
+    75% { height: 24px; }
+  }
+
+  /* ── CONCEPT 8: Full branded loading (recommended) ── */
+  .brand-loader { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .brand-spinner {
+    position: relative; width: 48px; height: 48px;
+  }
+  .brand-track {
+    position: absolute; inset: 0;
+    border: 2px solid #1e1e1e; border-radius: 50%;
+  }
+  .brand-arc {
+    position: absolute; inset: 0;
+    border: 2px solid transparent; border-top-color: #e8590c;
+    border-radius: 50%;
+    animation: hexSpin 1s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+  }
+  .brand-arc:nth-child(3) {
+    inset: 6px;
+    border-top-color: transparent; border-right-color: #f9731660;
+    animation-delay: -0.3s; animation-duration: 1.5s;
+  }
+  .brand-text {
+    font-size: 11px; color: #777; letter-spacing: 0.05em;
+  }
+  .brand-text span { color: #e8590c; font-weight: 600; }
+  .brand-sub {
+    font-size: 9px; color: #444; letter-spacing: 0.1em; text-transform: uppercase;
+    animation: subtlePulse 2s ease-in-out infinite;
+  }
+  @keyframes subtlePulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  /* status label cycling */
+  .status-cycle { position: relative; height: 14px; overflow: hidden; }
+  .status-cycle span {
+    display: block; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: #777; text-align: center; height: 14px; line-height: 14px;
+    animation: statusCycle 6s ease-in-out infinite;
+  }
+  @keyframes statusCycle {
+    0%, 20% { transform: translateY(0); opacity: 1; }
+    25%, 45% { transform: translateY(-14px); opacity: 1; }
+    50%, 70% { transform: translateY(-28px); opacity: 1; }
+    75%, 95% { transform: translateY(-42px); opacity: 1; }
+    100% { transform: translateY(-56px); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grid">
+  <!-- 1 -->
+  <div class="cell">
+    <div class="cell-label">orbital</div>
+    <div class="orbital">
+      <div class="orbital-ring"><div class="orbital-dot"></div></div>
+      <div class="orbital-ring"><div class="orbital-dot"></div></div>
+      <div class="orbital-ring"><div class="orbital-dot"></div></div>
+      <div class="orbital-center">s<span style="color:#e8590c">a</span></div>
+    </div>
+    <div style="font-size:11px;color:#777">building your project</div>
+  </div>
+
+  <!-- 2 -->
+  <div class="cell">
+    <div class="cell-label">pulse bars</div>
+    <div class="pulse-bars">
+      <div class="pulse-bar"></div><div class="pulse-bar"></div><div class="pulse-bar"></div>
+      <div class="pulse-bar"></div><div class="pulse-bar"></div><div class="pulse-bar"></div>
+      <div class="pulse-bar"></div><div class="pulse-bar"></div>
+    </div>
+    <div style="font-size:11px;color:#777">generating code...</div>
+  </div>
+
+  <!-- 3 -->
+  <div class="cell">
+    <div class="cell-label">code stream</div>
+    <div class="code-stream">
+      <div class="code-line active">const app = createApp({</div>
+      <div class="code-line">  theme: 'dark',</div>
+      <div class="code-line active">  render: () => &lt;Canvas /&gt;,</div>
+      <div class="code-line">  plugins: [router],</div>
+      <div class="code-line active">});</div>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="cell">
+    <div class="cell-label">rings</div>
+    <div class="hex-spinner">
+      <div class="hex-ring"></div>
+      <div class="hex-ring"></div>
+      <div class="hex-ring"></div>
+      <div class="hex-logo">s<span>a</span></div>
+    </div>
+    <div style="font-size:11px;color:#777">agents are working</div>
+  </div>
+
+  <!-- 5 -->
+  <div class="cell">
+    <div class="cell-label">typing</div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="typing">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
+      <span style="font-size:11px;color:#777">orchestrator is thinking</span>
+    </div>
+  </div>
+
+  <!-- 6 -->
+  <div class="cell">
+    <div class="cell-label">trace</div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:12px;width:100%">
+      <div class="trace" style="width:80%"><div class="trace-bar"></div></div>
+      <div style="font-size:11px;color:#777">writing code...</div>
+    </div>
+  </div>
+
+  <!-- 7 -->
+  <div class="cell">
+    <div class="cell-label">dna wave</div>
+    <div class="dna">
+      <div class="dna-strand" style="animation-delay:0s"></div>
+      <div class="dna-strand" style="animation-delay:0.1s"></div>
+      <div class="dna-strand" style="animation-delay:0.2s"></div>
+      <div class="dna-strand" style="animation-delay:0.3s"></div>
+      <div class="dna-strand" style="animation-delay:0.4s"></div>
+      <div class="dna-strand" style="animation-delay:0.5s"></div>
+      <div class="dna-strand" style="animation-delay:0.6s"></div>
+      <div class="dna-strand" style="animation-delay:0.7s"></div>
+      <div class="dna-strand" style="animation-delay:0.8s"></div>
+      <div class="dna-strand" style="animation-delay:0.9s"></div>
+      <div class="dna-strand" style="animation-delay:1.0s"></div>
+      <div class="dna-strand" style="animation-delay:1.1s"></div>
+    </div>
+    <div style="font-size:11px;color:#777">processing</div>
+  </div>
+
+  <!-- 8: RECOMMENDED -->
+  <div class="cell" style="border:1px solid #e8590c20">
+    <div class="cell-label" style="color:#e8590c">recommended — full branded</div>
+    <div class="brand-loader">
+      <div class="brand-spinner">
+        <div class="brand-track"></div>
+        <div class="brand-arc"></div>
+        <div class="brand-arc"></div>
+      </div>
+      <div class="brand-text">share<span>abot</span></div>
+      <div class="status-cycle">
+        <span>analyzing request</span>
+        <span>selecting agent</span>
+        <span>writing code</span>
+        <span>building preview</span>
+        <span>almost ready</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

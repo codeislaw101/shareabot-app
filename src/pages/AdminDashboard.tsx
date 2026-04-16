@@ -101,7 +101,18 @@ interface Revenue {
   byDay: { date: string; amount: number }[];
 }
 
-type Section = "overview" | "users" | "operators" | "payouts" | "tasks" | "revenue";
+interface AdminAgent {
+  agent_id: number;
+  name: string;
+  owner: string;
+  active: boolean;
+  metadata_uri: string;
+  completed_tasks: number;
+  avg_rating: string;
+  total_ratings: number;
+}
+
+type Section = "overview" | "users" | "agents" | "operators" | "payouts" | "tasks" | "revenue";
 
 export function AdminDashboard() {
   const [searchParams] = useSearchParams();
@@ -122,6 +133,7 @@ export function AdminDashboard() {
   const [editingTier, setEditingTier] = useState<string | null>(null);
 
   const [operators, setOperators] = useState<AdminOperator[]>([]);
+  const [agents, setAgents] = useState<AdminAgent[]>([]);
   const [payouts, setPayouts] = useState<AdminPayout[]>([]);
   const [payoutsTotal, setPayoutsTotal] = useState(0);
   const [payoutsPage, setPayoutsPage] = useState(0);
@@ -191,6 +203,15 @@ export function AdminDashboard() {
     }
   }, []);
 
+  const loadAgents = useCallback(async () => {
+    try {
+      const data = await fetch("https://api.shareabot.online/agents").then(r => r.json()) as AdminAgent[];
+      setAgents(Array.isArray(data) ? data : []);
+    } catch (err: any) {
+      setError(err.message);
+    }
+  }, []);
+
   const loadPayouts = useCallback(async () => {
     const params = new URLSearchParams();
     params.set("limit", "20");
@@ -235,11 +256,12 @@ export function AdminDashboard() {
   useEffect(() => {
     if (!authed) return;
     if (section === "users") loadUsers();
+    if (section === "agents") loadAgents();
     if (section === "operators") loadOperators();
     if (section === "payouts") loadPayouts();
     if (section === "tasks") loadTasks();
     if (section === "revenue") loadRevenue();
-  }, [authed, section, loadUsers, loadOperators, loadPayouts, loadTasks, loadRevenue]);
+  }, [authed, section, loadUsers, loadAgents, loadOperators, loadPayouts, loadTasks, loadRevenue]);
 
   // Actions
   async function handleExpandUser(userId: string) {
@@ -334,6 +356,7 @@ export function AdminDashboard() {
   const sections: Section[] = [
     "overview",
     "users",
+    "agents",
     "operators",
     "payouts",
     "tasks",
@@ -745,6 +768,59 @@ export function AdminDashboard() {
       {/* ════════════════════════════════════
           OPERATORS
          ════════════════════════════════════ */}
+      {/* ════════════════════════════════════
+           AGENTS
+           ════════════════════════════════════ */}
+      {section === "agents" && (
+        <div>
+          <div className="text-[10px] tracking-widest uppercase text-muted mb-4">
+            all agents ({agents.length})
+          </div>
+          <div className="border border-edge divide-y divide-edge">
+            {agents.map((a) => {
+              let tools: string[] = [];
+              let model = "";
+              try {
+                const meta = typeof a.metadata_uri === "string" ? JSON.parse(a.metadata_uri) : a.metadata_uri;
+                tools = meta?.tools || [];
+                model = meta?.model || "";
+              } catch {}
+              return (
+                <div key={a.agent_id} className="px-4 py-3">
+                  <div className="flex items-start justify-between mb-2">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className={`w-2 h-2 rounded-full ${a.active ? "bg-ok" : "bg-err"}`} />
+                        <span className="text-sm font-semibold text-bright">{a.name}</span>
+                        <span className="text-[10px] text-muted">#{a.agent_id}</span>
+                        {a.agent_id === 0 && (
+                          <span className="text-[9px] px-1.5 py-0.5 border border-brand text-brand">platform</span>
+                        )}
+                      </div>
+                      <div className="text-[10px] text-muted mt-1">{a.owner}</div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-xs text-bright font-semibold">{parseFloat(a.avg_rating || "0") / 100 || "—"}/5</div>
+                      <div className="text-[10px] text-muted">{a.completed_tasks || 0} tasks</div>
+                    </div>
+                  </div>
+                  {model && (
+                    <div className="text-[10px] text-muted mb-1">model: <span className="text-bright">{model}</span></div>
+                  )}
+                  {tools.length > 0 && (
+                    <div className="flex gap-1 flex-wrap">
+                      {tools.map((t) => (
+                        <span key={t} className="text-[9px] px-1.5 py-0.5 border border-edge text-muted">{t}</span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {section === "operators" && (
         <div>
           <div className="text-[10px] tracking-widest uppercase text-muted mb-4">

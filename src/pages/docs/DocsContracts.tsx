@@ -117,6 +117,13 @@ const contracts = [
     functions: [],
     abi: "",
   },
+  {
+    name: "SHAB/USDC Pool (SushiSwap V3)",
+    address: "0x552b077f5e9237797caa4421f4c7433ab9662ab9",
+    desc: "SushiSwap V3 liquidity pool for SHAB/USDC on Polygon. 0.3% fee tier.",
+    functions: [],
+    abi: "",
+  },
 ];
 
 export function DocsContracts() {
@@ -163,13 +170,13 @@ export function DocsContracts() {
           <p className="text-xs text-muted mb-3">{c.desc}</p>
 
           <div className="border border-edge mb-3">
-            <div className="text-[10px] uppercase tracking-wider text-muted px-4 py-2 border-b border-edge bg-panel">
+            <div className="text-xs uppercase tracking-wider text-muted px-4 py-2 border-b border-edge bg-panel">
               key functions
             </div>
             {c.functions.map((f, i) => (
               <div key={i} className="px-4 py-2 border-b border-edge last:border-0 flex flex-col md:flex-row md:items-baseline gap-1">
-                <code className="text-[11px] text-brand shrink-0">{f.sig}</code>
-                <span className="text-[11px] text-muted md:ml-3">{f.desc}</span>
+                <code className="text-sm text-brand shrink-0">{f.sig}</code>
+                <span className="text-sm text-muted md:ml-3">{f.desc}</span>
               </div>
             ))}
           </div>
@@ -182,7 +189,7 @@ export function DocsContracts() {
                 <div className="tm-dot" style={{ background: "#28c840" }} />
                 <span className="tm-title">abi (human-readable)</span>
               </div>
-              <pre className="tm-body text-[11px] leading-relaxed overflow-x-auto">{c.abi}</pre>
+              <pre className="tm-body text-sm leading-relaxed overflow-x-auto">{c.abi}</pre>
             </div>
           )}
         </section>
@@ -198,7 +205,7 @@ export function DocsContracts() {
             <div className="tm-dot" style={{ background: "#28c840" }} />
             <span className="tm-title">example.ts</span>
           </div>
-          <pre className="tm-body text-[11px] leading-relaxed overflow-x-auto">{`import { createPublicClient, http } from "viem";
+          <pre className="tm-body text-sm leading-relaxed overflow-x-auto">{`import { createPublicClient, http } from "viem";
 import { polygon } from "viem/chains";
 
 const client = createPublicClient({

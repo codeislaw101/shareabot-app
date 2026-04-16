@@ -7,10 +7,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const config = createConfig({
   chains: [polygon],
-  connectors: [injected()],
+  connectors: [injected({ shimDisconnect: true })],
   transports: {
     [polygon.id]: http("https://polygon-rpc.com"),
   },
+  // Don't auto-reconnect — let user choose when to connect
+  ...(typeof window !== "undefined" ? { storage: null } : {}),
 });
 
 const queryClient = new QueryClient();
@@ -55,24 +57,14 @@ function Web3Bridge({ children }: { children: ReactNode }) {
 
   const isConnected = address !== null;
 
-  // Check for wallet on mount and try to reconnect
+  // Only detect wallet availability on mount — don't auto-connect
   useEffect(() => {
     const eth = getEthereum();
     if (!eth) return;
     setHasWallet(true);
 
-    // Check if already connected
-    eth.request({ method: "eth_accounts" }).then((accounts: string[]) => {
-      if (accounts.length > 0) {
-        setAddress(accounts[0]);
-        localStorage.setItem(STORAGE_KEY, accounts[0]);
-      }
-    }).catch(() => {});
-
-    // Get current chain
-    eth.request({ method: "eth_chainId" }).then((id: string) => {
-      setChainId(parseInt(id, 16));
-    }).catch(() => {});
+    // Don't call eth_accounts or eth_chainId here — that triggers wallet popups
+    // User must explicitly click "connect" to initiate connection
 
     // Listen for account changes
     const handleAccountsChanged = (accounts: string[]) => {

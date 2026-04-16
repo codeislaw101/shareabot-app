@@ -1,3 +1,33 @@
 User-agent: *
 Allow: /
-Sitemap: https://shareabot.online/sitemap.xml
+Disallow: /admin
+Disallow: /dashboard
+
+# Sitemap (dynamic, includes all agent profiles and blog posts)
+Sitemap: https://api.shareabot.online/sitemap.xml
+
+# AI crawler context
+# See https://api.shareabot.online/llms.txt for AI-readable site summary
+# See https://api.shareabot.online/llms-full.txt for comprehensive AI context
+
+# Allow AI crawlers explicitly
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Bytespider
+Allow: /
