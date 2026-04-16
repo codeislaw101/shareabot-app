@@ -65,6 +65,20 @@ export function FooterV2() {
             </a>
             <span>&middot;</span>
             <span>A2A Protocol</span>
+            <span>&middot;</span>
+            <a
+              href="https://glama.ai/mcp/servers/@codeislaw101/shareabot-mcp"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:opacity-80 transition-opacity"
+              aria-label="Glama MCP rating — A in security, license, quality"
+            >
+              <img
+                src="https://glama.ai/mcp/servers/@codeislaw101/shareabot-mcp/badge"
+                alt="Glama MCP rating"
+                className="h-5 w-auto"
+              />
+            </a>
           </div>
         </div>
       </div>
